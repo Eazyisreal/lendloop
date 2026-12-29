@@ -1,0 +1,524 @@
+{
+  "id": "lendloopNotify01",
+  "name": "LendLoop: Request notification",
+  "nodes": [
+    {
+      "id": "loan-event-from-convex",
+      "name": "Loan event from Convex",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "loan-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "lendloop-loan-events"
+    },
+    {
+      "id": "read-raw-body",
+      "name": "Read raw body",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "raw",
+        "options": {}
+      }
+    },
+    {
+      "id": "compute-signature",
+      "name": "Compute signature",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $('Loan event from Convex').item.json.headers['x-lendloop-timestamp'] }}.loan-events.{{ $json.raw }}",
+        "dataPropertyName": "expected",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "convexToLendloop",
+          "name": "LendLoop: Convex to n8n"
+        }
+      }
+    },
+    {
+      "id": "signature-valid-and-recent",
+      "name": "Signature valid and recent",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.expected === $('Loan event from Convex').item.json.headers['x-lendloop-signature'] && Math.abs(Date.now() / 1000 - Number($('Loan event from Convex').item.json.headers['x-lendloop-timestamp'])) <= 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "reject",
+      "name": "Reject",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\":\"Bad signature\"}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "read-event",
+      "name": "Read event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Read raw body').item.json.raw }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "claim-delivery",
+      "name": "Claim delivery",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lendloopRequest1"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/automation/deliveries/claim",
+            "body": "={{ JSON.stringify({ deliveryId: $json.deliveryId, runId: $execution.id }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "not-sent-yet",
+      "name": "Not sent yet",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "already-handled",
+      "name": "Already handled",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1540,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: $json.status }) }}",
+        "options": {
+          "responseCode": "={{ $json.status === 'sending' ? 409 : 200 }}"
+        }
+      }
+    },
+    {
+      "id": "send-notification-(mock)",
+      "name": "Send notification (mock)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "to",
+              "name": "to",
+              "value": "={{ $('Read event').item.json.recipientFirstName }}",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ ({ requested: 'Someone wants to borrow your ', approved: 'You can borrow the ', declined: 'The owner declined your request for the ', cancelled: 'The borrower cancelled the request for your ', returned: 'The owner marked this as returned: ' })[$('Read event').item.json.event] + $('Read event').item.json.toolName }} ({{ $('Read event').item.json.startDate }} to {{ $('Read event').item.json.endDate }})",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "record-as-sent",
+      "name": "Record as sent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lendloopRequest1"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/automation/deliveries/complete",
+            "body": "={{ JSON.stringify({ deliveryId: $('Read event').item.json.deliveryId, runId: $execution.id, outcome: 'sent' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "confirm",
+      "name": "Confirm",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"sent\"}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "record-as-failed",
+      "name": "Record as failed",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        240
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lendloopRequest1"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/automation/deliveries/complete",
+            "body": "={{ JSON.stringify({ deliveryId: $('Read event').item.json.deliveryId, runId: $execution.id, outcome: 'failed' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ask-convex-to-retry",
+      "name": "Ask Convex to retry",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1980,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"failed\"}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Loan event from Convex": {
+      "main": [
+        [
+          {
+            "node": "Read raw body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read raw body": {
+      "main": [
+        [
+          {
+            "node": "Compute signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute signature": {
+      "main": [
+        [
+          {
+            "node": "Signature valid and recent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid and recent": {
+      "main": [
+        [
+          {
+            "node": "Read event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read event": {
+      "main": [
+        [
+          {
+            "node": "Claim delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim delivery": {
+      "main": [
+        [
+          {
+            "node": "Not sent yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not sent yet": {
+      "main": [
+        [
+          {
+            "node": "Send notification (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already handled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send notification (mock)": {
+      "main": [
+        [
+          {
+            "node": "Record as sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record as failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record as sent": {
+      "main": [
+        [
+          {
+            "node": "Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record as failed": {
+      "main": [
+        [
+          {
+            "node": "Ask Convex to retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "lendloopErrors01"
+  },
+  "active": false,
+  "pinData": {}
+}

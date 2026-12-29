@@ -1,0 +1,35 @@
+# Run with: docker compose --env-file n8n/.env up
+services:
+  # Loads secrets and workflows, then exits. Only this container sees the secrets.
+  n8n-setup:
+    image: n8nio/n8n:2.50.20
+    entrypoint: ["/bin/sh", "/setup/setup.sh"]
+    environment:
+      CONVEX_TO_N8N_SECRET: ${CONVEX_TO_N8N_SECRET:?Set it in n8n/.env}
+      N8N_TO_CONVEX_SECRET: ${N8N_TO_CONVEX_SECRET:?Set it in n8n/.env}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/setup:ro
+
+  n8n:
+    image: n8nio/n8n:2.50.20
+    depends_on:
+      n8n-setup:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      CONVEX_SITE_URL: ${CONVEX_SITE_URL:?Set it in n8n/.env}
+      # Lets workflows read CONVEX_SITE_URL. No secret is in this container's environment.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Convex counts days in UTC, so the daily reminder does too.
+      GENERIC_TIMEZONE: UTC
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

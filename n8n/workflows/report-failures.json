@@ -1,0 +1,84 @@
+{
+  "id": "lendloopErrors01",
+  "name": "LendLoop: Report failed runs",
+  "nodes": [
+    {
+      "id": "when-a-workflow-fails",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "record-failure-in-convex",
+      "name": "Record failure in Convex",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lendloopRequest1"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/automation/failures",
+            "body": "={{ JSON.stringify({ workflow: $json.workflow.name, step: $json.execution?.lastNodeExecuted ?? 'Trigger', executionId: $json.execution?.id ?? 'trigger-' + $now.toISODate() }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "type": "string",
+              "required": true,
+              "display": true,
+              "canBeUsedToMatch": false,
+              "defaultMatch": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Record failure in Convex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false,
+  "pinData": {}
+}

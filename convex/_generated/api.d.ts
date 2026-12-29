@@ -1,0 +1,75 @@
+/* eslint-disable */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
+
+import type * as automation from "../automation.js";
+import type * as dispatch from "../dispatch.js";
+import type * as http from "../http.js";
+import type * as lib_access from "../lib/access.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_dates from "../lib/dates.js";
+import type * as lib_deliveries from "../lib/deliveries.js";
+import type * as lib_errors from "../lib/errors.js";
+import type * as lib_loanRules from "../lib/loanRules.js";
+import type * as lib_loans from "../lib/loans.js";
+import type * as lib_signing from "../lib/signing.js";
+import type * as loans from "../loans.js";
+import type * as tools from "../tools.js";
+import type * as users from "../users.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
+declare const fullApi: ApiFromModules<{
+  automation: typeof automation;
+  dispatch: typeof dispatch;
+  http: typeof http;
+  "lib/access": typeof lib_access;
+  "lib/audit": typeof lib_audit;
+  "lib/dates": typeof lib_dates;
+  "lib/deliveries": typeof lib_deliveries;
+  "lib/errors": typeof lib_errors;
+  "lib/loanRules": typeof lib_loanRules;
+  "lib/loans": typeof lib_loans;
+  "lib/signing": typeof lib_signing;
+  loans: typeof loans;
+  tools: typeof tools;
+  users: typeof users;
+}>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
+export declare const components: {};
