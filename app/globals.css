@@ -168,7 +168,7 @@ button, input, select, textarea { font: inherit; }
 .row-main { flex: 1 1 13rem; }
 .status { font-weight: 700; }
 .status-overdue { color: var(--alert); }
-.status-declined, .status-cancelled, .status-returned, .status-available { color: var(--muted); font-weight: 500; }
+.status-declined, .status-cancelled, .status-withdrawn, .status-returned, .status-available { color: var(--muted); font-weight: 500; }
 .activity { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; }
 
 .sheet { background: var(--sheet); border-radius: var(--radius); margin-bottom: 1.5rem; padding: 1.25rem; }
@@ -208,7 +208,7 @@ dialog p + .actions { margin-top: 1.25rem; }
   .list-tool .icon + span { clip-path: inset(50%); position: absolute; }
   .list-tool { padding-inline: 0.75rem; }
   .topbar nav { background: var(--ink); border-top: 1px solid #33434f; bottom: 0; gap: 0; left: 0; margin: 0; padding-bottom: env(safe-area-inset-bottom); position: fixed; right: 0; z-index: 1; }
-  .topbar nav a { flex: 1; flex-direction: column; font-size: 0.8rem; gap: 0.2rem; justify-content: center; min-height: 4rem; outline-offset: -4px; padding: 0; }
+  .topbar nav a { flex: 1; flex-direction: column; font-size: 0.75rem; gap: 0.25rem; line-height: 1.15; min-height: 4.25rem; outline-offset: -4px; padding: 0.4rem 0.2rem 0; text-align: center; white-space: normal; }
   .topbar nav a[aria-current] { border-bottom-color: transparent; border-top-color: var(--tag); }
   .topbar nav .icon { display: block; }
   .topbar nav .count { left: calc(50% + 0.3rem); margin: 0; position: absolute; top: 0; }

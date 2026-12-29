@@ -11,7 +11,7 @@ import { Notice, type NoticeMessage } from "./Notice";
 
 const VIEWS = {
   borrower: {
-    title: "Borrowing",
+    title: "My requests",
     note: "Tools you’ve asked your neighbours for.",
     query: api.loans.myRequests,
     waiting: "Waiting for an answer",
@@ -20,13 +20,13 @@ const VIEWS = {
     link: { href: "/tools", label: "See the tools" },
   },
   owner: {
-    title: "Lending",
+    title: "Incoming requests",
     note: "Requests for your tools, and who has them now.",
     query: api.loans.incoming,
     waiting: "Waiting for your answer",
     emptyTitle: "No requests yet",
     emptyText: "They appear here when a neighbour asks for one of your tools.",
-    link: { href: "/listings", label: "See my tools" },
+    link: { href: "/listings", label: "See my listings" },
   },
 };
 

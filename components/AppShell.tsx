@@ -11,9 +11,9 @@ import { Wordmark } from "./Wordmark";
 
 const LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/tools", label: "Tools", icon: "board" },
-  { href: "/listings", label: "My tools", icon: "tool" },
-  { href: "/requests", label: "Borrowing", icon: "borrow" },
-  { href: "/incoming", label: "Lending", icon: "lend" },
+  { href: "/listings", label: "My listings", icon: "tool" },
+  { href: "/requests", label: "My requests", icon: "borrow" },
+  { href: "/incoming", label: "Incoming requests", icon: "lend" },
 ];
 const ADMIN_LINK = { href: "/admin", label: "Admin", icon: "admin" } as const;
 

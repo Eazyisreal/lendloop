@@ -33,7 +33,7 @@ export function MyListings({ startOpen }: { startOpen: boolean }) {
 
   return (
     <>
-      <PageHeader title="My tools" note="You approve every loan before a tool leaves.">
+      <PageHeader title="My listings" note="You approve every loan before a tool leaves.">
         {open !== "new" && (
           <button className="button" onClick={() => show("new")}>List a tool</button>
         )}

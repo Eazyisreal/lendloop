@@ -24,6 +24,7 @@ export const LOAN_STATUS: Record<Doc<"loans">["status"], string> = {
   approved: "Approved",
   declined: "Declined",
   cancelled: "Cancelled",
+  withdrawn: "Cancelled by the lender",
   returned: "Returned",
 };
 
@@ -32,6 +33,7 @@ const MESSAGE: Record<Delivery["event"], string> = {
   approved: "Approval notice",
   declined: "Decline notice",
   cancelled: "Cancellation notice",
+  withdrawn: "Cancellation notice",
   returned: "Return notice",
   overdue: "Reminder",
 };

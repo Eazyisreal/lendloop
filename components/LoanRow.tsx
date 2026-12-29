@@ -37,6 +37,7 @@ type Props = { loan: Loan; viewer: Viewer; onDone?: (text: string) => void };
 export function LoanRow({ loan, viewer, onDone }: Props) {
   const mutate = useMutation(api.loans.act);
   const { pending, error, submit } = useSubmit();
+  const started = loan.startDate <= today();
   const activity = visibleActivity(loan, viewer);
 
   async function act(action: LoanAction, done: string) {
@@ -49,7 +50,7 @@ export function LoanRow({ loan, viewer, onDone }: Props) {
       <ToolPanel
         name={loan.toolName}
         category={loan.category}
-        out={loan.status === "approved" && loan.startDate <= today()}
+        out={loan.status === "approved" && started}
       />
       <div className="row-main">
         <h3>{loan.toolName}</h3>
@@ -95,7 +96,17 @@ export function LoanRow({ loan, viewer, onDone }: Props) {
           </button>
         </ConfirmButton>
       )}
-      {viewer === "owner" && loan.status === "approved" && (
+      {viewer === "owner" && loan.status === "approved" && !started && (
+        <ConfirmButton
+          label="Cancel loan"
+          question={`Cancel ${loan.borrowerFirstName}’s loan?`}
+          confirmLabel="Cancel loan"
+          backLabel="Keep it"
+          danger
+          action={() => act("withdraw", `Loan cancelled. ${loan.borrowerFirstName} will be told.`)}
+        />
+      )}
+      {viewer === "owner" && loan.status === "approved" && started && (
         <ConfirmButton
           label="Mark returned"
           question="Is it back with you?"

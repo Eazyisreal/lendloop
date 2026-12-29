@@ -242,7 +242,7 @@
             {
               "id": "message",
               "name": "message",
-              "value": "={{ ({ requested: 'Someone wants to borrow your ', approved: 'You can borrow the ', declined: 'The owner declined your request for the ', cancelled: 'The borrower cancelled the request for your ', returned: 'The owner marked this as returned: ' })[$('Read event').item.json.event] + $('Read event').item.json.toolName }} ({{ $('Read event').item.json.startDate }} to {{ $('Read event').item.json.endDate }})",
+              "value": "={{ ({ requested: 'Someone wants to borrow your ', approved: 'You can borrow the ', declined: 'The owner declined your request for the ', cancelled: 'The borrower cancelled the request for your ', withdrawn: 'The owner cancelled your loan of the ', returned: 'The owner marked this as returned: ' })[$('Read event').item.json.event] + $('Read event').item.json.toolName }} ({{ $('Read event').item.json.startDate }} to {{ $('Read event').item.json.endDate }})",
               "type": "string"
             }
           ]

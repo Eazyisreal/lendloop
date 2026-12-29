@@ -136,7 +136,7 @@ export const remove = mutation({
     const user = await requireUser(ctx);
     const tool = await requireOwnTool(ctx, user, toolId);
     if ((await approvedLoans(ctx, tool)).length > 0) {
-      throw appError("CONFLICT", "This tool has an approved loan. Mark it returned first.");
+      throw appError("CONFLICT", "This tool has an approved loan. Mark it returned or cancel it first.");
     }
     await takeDown(ctx, user, tool, "tool.removed");
     return null;

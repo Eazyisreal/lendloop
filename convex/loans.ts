@@ -8,7 +8,7 @@ import { today } from "./lib/dates";
 import { queueLoanEvent } from "./lib/deliveries";
 import { appError } from "./lib/errors";
 import { settleLoan } from "./lib/loans";
-import { assertValidRange, blocks, isOverdue, TRANSITIONS } from "./lib/loanRules";
+import { assertRightTime, assertValidRange, blocks, isOverdue, TRANSITIONS } from "./lib/loanRules";
 
 const MAX_OPEN_REQUESTS = 10;
 const LIST_LIMIT = 100;
@@ -99,6 +99,7 @@ export const act = mutation({
       v.literal("approve"),
       v.literal("decline"),
       v.literal("cancel"),
+      v.literal("withdraw"),
       v.literal("return"),
     ),
   },
@@ -109,6 +110,7 @@ export const act = mutation({
     if (loan.status !== transition.from) {
       throw appError("CONFLICT", `This loan is already ${loan.status}.`);
     }
+    assertRightTime(action, loan, today());
     if (action === "approve") await assertFree(ctx, loan);
     await settleLoan(ctx, user, loan, transition.to);
     return null;

@@ -33,6 +33,23 @@ test("an overdue tool stays blocked until the owner marks it returned", async ()
   await ask();
 });
 
+test("an owner can cancel an approved loan until its first day", async () => {
+  const world = await neighbourhood();
+  const loanId = await lendDrill(world, "2027-03-12", "2027-03-14");
+  const act = (action: "withdraw" | "return") =>
+    world.ada.mutation(api.loans.act, { loanId, action });
+
+  await expect(act("return")).rejects.toThrow("Cancel it instead");
+  await expect(
+    world.tunde.mutation(api.loans.act, { loanId, action: "withdraw" }),
+  ).rejects.toThrow("Loan not found");
+  vi.setSystemTime(new Date("2027-03-12T09:00:00Z"));
+  await expect(act("withdraw")).rejects.toThrow("has started");
+  vi.setSystemTime(new Date("2027-03-11T09:00:00Z"));
+  await act("withdraw");
+  await lendDrill(world, "2027-03-12", "2027-03-14");
+});
+
 test("a finished loan cannot be changed again", async () => {
   const world = await neighbourhood();
   const loanId = await lendDrill(world, TODAY, TODAY);

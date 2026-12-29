@@ -15,6 +15,7 @@ const RECIPIENT: Record<Doc<"deliveries">["event"], "ownerId" | "borrowerId"> = 
   cancelled: "ownerId",
   approved: "borrowerId",
   declined: "borrowerId",
+  withdrawn: "borrowerId",
   returned: "borrowerId",
   overdue: "borrowerId",
 };

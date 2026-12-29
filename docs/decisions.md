@@ -12,3 +12,4 @@ Each one: what we chose, why, and what it costs.
 8. **The overdue endpoint is a POST.** It creates today’s reminder rows, and a GET should not change data.
 9. **One shared workflow signs all calls to Convex.** The signing and retry rules exist once, not in every workflow.
 10. **Messages are mocks.** The brief allows it, and no personal data leaves the machine.
+11. **A lender can cancel an approved loan, but only before its first day.** After that the tool may already be with the neighbour, so it has to be marked returned. This is its own status, so the message goes to the borrower and says who cancelled.

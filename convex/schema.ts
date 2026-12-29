@@ -23,6 +23,7 @@ export const loanStatus = v.union(
   v.literal("approved"),
   v.literal("declined"),
   v.literal("cancelled"),
+  v.literal("withdrawn"),
   v.literal("returned"),
 );
 
