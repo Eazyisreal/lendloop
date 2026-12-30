@@ -185,7 +185,7 @@
             {
               "id": "message",
               "name": "message",
-              "value": "=Please return the {{ $('One item per loan').item.json.toolName }}. It was due on {{ $('One item per loan').item.json.endDate }} ({{ $('One item per loan').item.json.daysOverdue }} days ago).",
+              "value": "=Please return the {{ $('One item per loan').item.json.toolName }}. It was due on {{ $('One item per loan').item.json.endDate }} ({{ $('One item per loan').item.json.daysOverdue }} {{ $('One item per loan').item.json.daysOverdue === 1 ? 'day' : 'days' }} ago).",
               "type": "string"
             }
           ]
